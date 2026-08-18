@@ -8,6 +8,7 @@ import (
 	"grout/cfw/muos"
 	"grout/internal"
 	"grout/internal/artutil"
+	"grout/internal/downloadutil"
 	"grout/internal/fileutil"
 	"grout/internal/gamelist"
 	"grout/internal/imageutil"
@@ -419,6 +420,22 @@ func (s *DownloadScreen) buildDownloads(config internal.Config, host romm.Host, 
 			DisplayName: g.Name,
 			Timeout:     config.DownloadTimeout.Duration(),
 		})
+
+		jobs := make([]artutil.ArtworkJob, 0)
+		if config.DownloadArt {
+			jobs = g.GetArtworkJobSet(config.GetEnabledArtKinds(), host, true, cfw.GetCFW() == cfw.MinUI && len(g.Files) > 0)
+
+			for _, job := range jobs {
+				downloadObj := downloadutil.ArtworkJobToDownload(gamePlatform, job, config)
+				// TODO: Set the correct artwork path in the gamelist.xml for each downloaded media
+				if job.IsPrimary {
+					gamelistRomEntry.ArtLocation.ImagePath = downloadObj.Location
+				}
+
+				switch job.Kind {
+				case artutil.ArtKindMarquee, artutil.ArtKindLogo:
+					
+		}
 
 		if config.DownloadArt && (g.PathCoverLarge != "" || g.PathCoverSmall != "" || g.URLCover != "") {
 			// Prepare download for cover art

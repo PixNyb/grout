@@ -13,6 +13,7 @@ import (
 	"grout/cfw/rocknix"
 	"grout/cfw/spruce"
 	"grout/cfw/trimui"
+	"grout/internal/artutil"
 	"path/filepath"
 )
 
@@ -296,4 +297,29 @@ func GetFanartDirectory(romDir string, platformFSSlug, platformName string) stri
 	default:
 		return ""
 	}
+}
+
+func GetAssetDirectory(kind artutil.ArtKind, romDir string, platformFSSlug string, platformName string) string {
+	switch kind {
+	case artutil.ArtKindBox2D:
+	case artutil.ArtKindBox2DSide:
+	case artutil.ArtKindBox2DBack:
+	case artutil.ArtKindBox3D:
+	case artutil.ArtKindMixImage:
+	case artutil.ArtKindMixImageV2:
+	case artutil.ArtKindPhysical:
+	case artutil.ArtKindScreenshot:
+	case artutil.ArtKindTitleScreen:
+	case artutil.ArtKindMarquee:
+	case artutil.ArtKindLogo:
+	case artutil.ArtKindFanart:
+		return GetArtDirectory(romDir, platformFSSlug, platformName)
+	case artutil.ArtKindBezel:
+		return GetArtBezelDirectory(romDir, platformFSSlug, platformName)
+	case artutil.ArtKindVideo:
+	case artutil.ArtKindVideoNormalized:
+		return GetArtVideoDirectory(romDir, platformFSSlug, platformName)
+	}
+
+	return ""
 }

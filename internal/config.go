@@ -18,13 +18,22 @@ import (
 var kidModeEnabled atomic.Bool
 
 type AdditionalDownloads struct {
-	Marquee   artutil.ArtKind `json:"marquee,omitempty"`
-	Video     bool            `json:"video,omitempty"`
-	Thumbnail artutil.ArtKind `json:"thumbnail,omitempty"`
-	Bezel     bool            `json:"bezel,omitempty"`
-	Manual    bool            `json:"manual,omitempty"`
-	BoxBack   bool            `json:"box_back,omitempty"`
-	Fanart    bool            `json:"fanart,omitempty"`
+	Box2D       bool `json:"2d_box,omitempty"`
+	Box2DSide   bool `json:"2d_box_side,omitempty"`
+	Box2DBack   bool `json:"2d_box_back,omitempty"`
+	Box3D       bool `json:"3d_box,omitempty"`
+	MixImage    bool `json:"mix_image,omitempty"`
+	MixImageV2  bool `json:"mix_image_v2,omitempty"`
+	Physical    bool `json:"physical,omitempty"`
+	Screenshot  bool `json:"screenshot,omitempty"`
+	TitleScreen bool `json:"title_screen,omitempty"`
+	Marquee     bool `json:"marquee,omitempty"`
+	Logo        bool `json:"logo,omitempty"`
+	Bezel       bool `json:"bezel,omitempty"`
+	Video       bool `json:"video,omitempty"`
+	Thumbnail   bool `json:"thumbnail,omitempty"`
+	Fanart      bool `json:"fanart,omitempty"`
+	Manual      bool `json:"manual,omitempty"`
 }
 
 // DurationSeconds is a time.Duration that marshals to/from JSON as whole seconds.
@@ -155,14 +164,6 @@ func LoadConfig() (*Config, error) {
 		config.ArtKind = artutil.ArtKindDefault
 	}
 
-	if config.AdditionalDownloads.Thumbnail == "" {
-		config.AdditionalDownloads.Thumbnail = artutil.ArtKindNone
-	}
-
-	if config.AdditionalDownloads.Marquee == "" {
-		config.AdditionalDownloads.Marquee = artutil.ArtKindNone
-	}
-
 	// Load slot preferences from dedicated file
 	config.SlotPreferences = LoadSlotPreferences()
 
@@ -192,14 +193,6 @@ func SaveConfig(config *Config) error {
 
 	if config.ArtKind == "" {
 		config.ArtKind = artutil.ArtKindDefault
-	}
-
-	if config.AdditionalDownloads.Thumbnail == "" {
-		config.AdditionalDownloads.Thumbnail = artutil.ArtKindNone
-	}
-
-	if config.AdditionalDownloads.Marquee == "" {
-		config.AdditionalDownloads.Marquee = artutil.ArtKindNone
 	}
 
 	gaba.SetRawLogLevel(string(config.LogLevel))
@@ -416,6 +409,60 @@ func (c Config) GetFanartDirectory(platform romm.Platform) string {
 func (c Config) GetBoxbackDirectory(platform romm.Platform) string {
 	romDir := c.GetPlatformRomDirectory(platform)
 	return cfw.GetBoxbackDirectory(romDir, platform.FSSlug, platform.Name)
+}
+
+func (c Config) GetAssetDirectory(platform romm.Platform, kind artutil.ArtKind) string {
+	return cfw.GetAssetDirectory(
+		kind,
+		c.GetPlatformRomDirectory(platform),
+		platform.FSSlug,
+		platform.Name,
+	)
+}
+
+func (c Config) GetEnabledArtKinds() []artutil.ArtKind {
+	enabled := []artutil.ArtKind{}
+
+	if c.DownloadArt {
+		if c.ShowBoxArt {
+			enabled = append(enabled, artutil.ArtKindBox2D, artutil.ArtKindBox2DSide, artutil.ArtKindBox2DBack, artutil.ArtKindBox3D)
+		}
+		if c.AdditionalDownloads.MixImage {
+			enabled = append(enabled, artutil.ArtKindMixImage)
+		}
+		if c.AdditionalDownloads.MixImageV2 {
+			enabled = append(enabled, artutil.ArtKindMixImageV2)
+		}
+		if c.AdditionalDownloads.Physical {
+			enabled = append(enabled, artutil.ArtKindPhysical)
+		}
+		if c.AdditionalDownloads.Screenshot {
+			enabled = append(enabled, artutil.ArtKindScreenshot)
+		}
+		if c.AdditionalDownloads.TitleScreen {
+			enabled = append(enabled, artutil.ArtKindTitleScreen)
+		}
+		if c.AdditionalDownloads.Marquee {
+			enabled = append(enabled, artutil.ArtKindMarquee)
+		}
+		if c.AdditionalDownloads.Logo {
+			enabled = append(enabled, artutil.ArtKindLogo)
+		}
+		if c.AdditionalDownloads.Bezel {
+			enabled = append(enabled, artutil.ArtKindBezel)
+		}
+		if c.AdditionalDownloads.Video {
+			enabled = append(enabled, artutil.ArtKindVideo)
+		}
+		if c.AdditionalDownloads.Thumbnail {
+			enabled = append(enabled, artutil.ArtKindThumbnail)
+		}
+		if c.AdditionalDownloads.Fanart {
+			enabled = append(enabled, artutil.ArtKindFanart)
+		}
+	}
+
+	return enabled
 }
 
 func (c Config) ShowCollections(host romm.Host) bool {

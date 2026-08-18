@@ -403,6 +403,364 @@ func (r *Rom) GetArtworkURL(kind artutil.ArtKind, host Host) string {
 	return strings.ReplaceAll(coverURL, " ", "%20")
 }
 
+func (r *Rom) GetArtworkJobSet(
+	kinds []artutil.ArtKind,
+	host Host,
+	useFallback bool,
+	includeFilenameExtension bool,
+) []artutil.ArtworkJob {
+	artDownloadJobs := make([]artutil.ArtworkJob, 0)
+
+	platformId := r.PlatformID
+	romId := r.ID
+
+	filenameBase := r.FsNameNoExt
+	if includeFilenameExtension {
+		if len(r.Files) > 0 {
+			filenameBase = r.FsName
+		}
+	}
+
+	// Box2D
+	if slices.Contains(kinds, artutil.ArtKindBox2D) {
+		endpoint := fmt.Sprintf(endpointAssetBox2D, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.Box2DURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_box2d.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindBox2D,
+			IsImage:      true,
+		})
+	}
+
+	// Box2DSide
+	if slices.Contains(kinds, artutil.ArtKindBox2DSide) {
+		endpoint := fmt.Sprintf(endpointAssetBox2DSide, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.Box2DSideURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_box2d_side.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindBox2DSide,
+			IsImage:      true,
+		})
+	}
+
+	// Box2DBack
+	if slices.Contains(kinds, artutil.ArtKindBox2DBack) {
+		endpoint := fmt.Sprintf(endpointAssetBox2DBack, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.Box2DBackURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_box2d_back.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindBox2DBack,
+			IsImage:      true,
+		})
+	}
+
+	// Box3D
+	if slices.Contains(kinds, artutil.ArtKindBox3D) {
+		endpoint := fmt.Sprintf(endpointAssetBox3D, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.Box3DURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_box3d.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindBox3D,
+			IsImage:      true,
+		})
+	}
+
+	// MixImage
+	if slices.Contains(kinds, artutil.ArtKindMixImage) {
+		endpoint := fmt.Sprintf(endpointAssetMixImage, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.MiximageURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_miximage.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindMixImage,
+			IsImage:      true,
+		})
+	}
+
+	// MixImageV2
+	if slices.Contains(kinds, artutil.ArtKindMixImageV2) {
+		endpoint := fmt.Sprintf(endpointAssetMixImageV2, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			// The ScreenScraper result currently doesn't support V2 miximages, so fall back to V1
+			fallback = r.ScreenScraperMetadata.MiximageURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_miximage_v2.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindMixImageV2,
+			IsImage:      true,
+		})
+	}
+
+	// Physical
+	if slices.Contains(kinds, artutil.ArtKindPhysical) {
+		endpoint := fmt.Sprintf(endpointAssetPhysical, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.PhysicalURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_physical.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindPhysical,
+			IsImage:      true,
+		})
+	}
+
+	// Screenshot
+	if slices.Contains(kinds, artutil.ArtKindScreenshot) {
+		endpoint := fmt.Sprintf(endpointAssetScreenshot, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.ScreenshotURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_screenshot.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindScreenshot,
+			IsImage:      true,
+		})
+	}
+
+	// Title
+	if slices.Contains(kinds, artutil.ArtKindTitleScreen) {
+		endpoint := fmt.Sprintf(endpointAssetTitleScreen, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.TitleScreenURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_titlescreen.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindTitleScreen,
+			IsImage:      true,
+		})
+	}
+
+	// Marquee
+	if slices.Contains(kinds, artutil.ArtKindMarquee) {
+		endpoint := fmt.Sprintf(endpointAssetMarquee, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.MarqueeURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_marquee.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindMarquee,
+			IsImage:      true,
+		})
+	}
+
+	// Logo
+	if slices.Contains(kinds, artutil.ArtKindLogo) {
+		endpoint := fmt.Sprintf(endpointAssetLogo, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.LogoURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_logo.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindLogo,
+			IsImage:      true,
+		})
+	}
+
+	// Bezel
+	if slices.Contains(kinds, artutil.ArtKindBezel) {
+		endpoint := fmt.Sprintf(endpointAssetBezel, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.BezelURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_bezel.png", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindBezel,
+			IsImage:      true,
+		})
+	}
+
+	// Video
+	if slices.Contains(kinds, artutil.ArtKindVideo) {
+		endpoint := fmt.Sprintf(endpointAssetVideo, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.VideoURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_video.mp4", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindVideo,
+			IsImage:      false,
+		})
+	}
+
+	// Video (Normalized)
+	if slices.Contains(kinds, artutil.ArtKindVideoNormalized) {
+		endpoint := fmt.Sprintf(endpointAssetVideoNormalized, platformId, romId)
+
+		var fallback string = ""
+		if useFallback {
+			fallback = r.ScreenScraperMetadata.VideoNormalizedURL
+		}
+
+		if includeFilenameExtension {
+			filenameBase = r.Files[0].FileName
+		}
+
+		artDownloadJobs = append(artDownloadJobs, artutil.ArtworkJob{
+			GameName:     r.Name,
+			FileNameBase: filenameBase,
+			FileName:     fmt.Sprintf("%s_video-normalized.mp4", filenameBase),
+			URL:          resolveAssetURL(host, endpoint, fallback),
+			FallbackURL:  fallback,
+			Kind:         artutil.ArtKindVideoNormalized,
+			IsImage:      false,
+		})
+	}
+
+	return artDownloadJobs
+}
+
 func (r *Rom) GetScreenshotURL(host Host) string {
 	var screenshotURL string
 	var err error
@@ -426,7 +784,7 @@ func (r *Rom) GetSplashArtURL(kind artutil.ArtKind, host Host) string {
 	switch kind {
 	case artutil.ArtKindMarquee:
 		return resolveAssetURL(host, r.ScreenScraperMetadata.MarqueePath, r.ScreenScraperMetadata.MarqueeURL)
-	case artutil.ArtKindTitle:
+	case artutil.ArtKindTitleScreen:
 		return resolveAssetURL(host, "", r.ScreenScraperMetadata.TitleScreenURL)
 	default:
 		return ""
